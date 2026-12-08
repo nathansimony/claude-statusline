@@ -1,0 +1,15 @@
+{
+  "name": "claude-statusline",
+  "owner": {
+    "name": "Nathan Simony"
+  },
+  "metadata": {
+    "description": "Companion mods for the claude-statusline Claude Code statusline"
+  },
+  "plugins": [
+    {
+      "name": "subagent-model",
+      "source": "./mod"
+    }
+  ]
+}

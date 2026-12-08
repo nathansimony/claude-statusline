@@ -21,6 +21,8 @@ Plain-text rendering of one scenario:
 - **Session diff** — `+N -N` lines added / removed; auto-hides on a fresh session
 - **Vercel deployment triangle** *(optional)* — `▲` colored by the latest deployment state for the current branch
 - **Matches your Claude Code theme** — see [Theme](#theme)
+- **Subagent model + effort** *(optional mod)* — each subagent's row in the agent list shows the model and effort it runs on — see [Subagents](#subagents)
+
 ## Requirements
 
 - macOS (Intel or Apple Silicon). Linux/Windows ports welcome via PR.
@@ -69,6 +71,26 @@ Claude Code resolves `auto` by asking the terminal for its background over OSC 1
 So on `auto` it falls back exactly as Claude Code does when nothing answers — `COLORFGBG`, else dark. On a light terminal that means a dark statusline under a light interface.
 
 **Fix:** pick "Light mode" in `/theme`. `install.sh` also catches this, since it runs before any TUI holds the tty and can therefore ask the terminal safely: finding `auto` plus a light background, it offers to set the theme for you. It stores nothing of its own — a cached background would go stale the moment you switched terminal profile, and would describe the terminal you installed from rather than the one you work in.
+
+## Subagents
+
+The statusline always describes the main session. When you open a subagent's view (↑/↓ to select, Enter to view), the statusline keeps showing the main session's model and effort: Claude Code hands the statusline command the main session's data whatever view is open, and opening a view is not one of the events that re-runs it. The script has nothing to read the subagent's model from.
+
+The `subagent-model` mod (in [`mod/`](mod)) covers that from the other side. It adds the model and effort to each subagent's row in the agent list under the prompt:
+
+```
+● general-purpose  Haiku 5.5 (medium) · Fetch statusline docs      22s · ↓ 96k tokens
+```
+
+The values are those of the agent's latest request: the model that answered (after any fallback) and the effort actually sent (after any cap). Before its first request, the agent's configured model and effort stand in. An agent that inherits the session's effort shows the model alone until then. Rows without a model, such as a teammate in its own terminal pane, are left as Claude Code draws them.
+
+Install it at the prompt of a Claude Code session:
+
+```
+/plugin install subagent-model --marketplace nathansimony/claude-statusline
+```
+
+Answer `y` to add the marketplace, then pick a scope. To try it from a clone without installing: `claude --plugin-dir ./mod`. To remove it: `claude plugin uninstall subagent-model`.
 
 ## Updating
 
